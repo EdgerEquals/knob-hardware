@@ -33,7 +33,7 @@ see **Done in v0.56** at the end. A (physical) goes to him one item at a time.
    it leaves a 0.85 slot between the flange and the case's side wall. Unsure; Ed decides whether the flange joins the wall.
 7. **LEFT AS IS [Ed 1 Dec "A"]** (`docs/img/js-topboard.png`: it could lose 1.6 at +y, but its end roofs the vertical boards' +y tabs and the strip is spare room on the top board). Was: **Joystick top board length** still from the vertical boards' span + `tb_y_over`; the sockets end at y +2.78, the
    board at +8.17. Unsure (the switch and shoulder may need about +6.6).
-8. **Glow coat** is cut over the whole joystick-hole outline from `z_ledge0` (from before the 4 Nov partial cut); the top
+8. **ON HOLD 1 Dec [Ed]: the glow coat only matters if a violet light stays.** Ed is weighing the options (study `docs/img/laser-scanner-room.png`, `tools/studies/laser_room/`): (1) motors + wedge prisms under the joystick, a 17 x 11 patch on the +x wall only; (2) coils + mirror on a leaf spring (Ed's idea; bench test first); (3) shape-memory wire; (4) piezo strip; (5) a wedge riding on the knob; (6) a fixed pattern splitter; (7) violet LEDs lighting coat patches. If none: drop the dial board's 405 nm diode, the parked scanner and the coat. The red VCSEL power light stays [Ed 1 Dec "A"]; the 12 red ring VCSELs went on 8 Nov (v0.52, RGB LEDs now). Was: **Glow coat** is cut over the whole joystick-hole outline from `z_ledge0` (from before the 4 Nov partial cut); the top
    lip has none. Bottom lip keeps a 0.10 sliver between two cuts.
 
 ## B. Model mistakes that can hide a problem (no made part changes)
