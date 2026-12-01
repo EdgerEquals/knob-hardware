@@ -310,9 +310,10 @@ def build(D):
     gx0 = -D["pcb_x1"] + lw + g0
     gx1 = D["pcb_x1"] - lw - g0
     glow = _add(glow, _box(gx0, gx1, D["pcb_y0"] + lw + g0, D["pcb_y0"] + lw + g0 + gt, D["z_ledge0"], D["z_ledge1"]))
-    glow = _add(glow, _box(gx0, gx1, D["pcb_y1"] - lw - g0 - gt, D["pcb_y1"] - lw - g0, D["z_ledge0"], D["z_ledge1"]))
+    # sweep A8 [A] (1 Dec): no top-lip coat. The top ledge is open over x ±joy_tb_pass (the joystick top board) and the corner posts take
+    # the ends, so at most a 0.5 strip would be left. Until v0.61 it was drawn and then cut away whole by the joystick-hole cut below.
     glow = _sub(glow, _plate(D["joy_hole"][0] + gt, D["joy_hole"][1] + gt, D["hole_corner_r"],
-                             D["z_ledge0"] - sl, D["z_fp1"], D["ox"], D["place_y"]))
+                             D.get("z_joy_cut0", D["z_ledge0"]) - sl, D["z_fp1"], D["ox"], D["place_y"]))   # A8: from where the case's cut starts
     if D["scanner_enabled"]:
         glow = _sub(glow, _box(D["shelf_x0"] - sl, D["shelf_x1"] + sl, D["shelf_y0"] - sl, D["shelf_y1"] + sl,
                                D["shelf_z0"] - sl, D["shelf_z1"] + sl))
@@ -327,6 +328,9 @@ def build(D):
             glow = _sub(glow, _box(x - 1.6, x + 1.6, D["pcb_y0"] - 1.0, D["jack_bot_y"], D["z_rim"] - sl, D["z_fp1"]))
     if "lf_x" in D:   # Q29 [A]: and along the link flex's lane, where its bottom bend comes out towards the ledge (the coat stood 0.35 in)
         glow = _sub(glow, _box(D["lf_x"][0] - 0.5, D["lf_x"][1] + 0.5, D["pcb_y0"] - 1.0, D["jack_bot_y"], D["z_rim"] - sl, D["z_fp1"]))
+    from ..params import lip_coat_gaps
+    for a, b in lip_coat_gaps(D)[0]:   # sweep A8 [A]: no sliver of coat between two of the bottom lip's cuts (was 0.10 at x 9.6)
+        glow = _sub(glow, _box(a - sl, b + sl, D["pcb_y0"] - 1.0, D["jack_bot_y"], D["z_rim"] - sl, D["z_fp1"]))
     if D.get("jack_lip_notch") is not None:   # [Ed 4 Nov 20:12] no side coat along the jacks' path (it stood 0.15 into jacks 1 and 4)
         ny0, ny1 = D["jack_notch_y"]
         glow = _sub(glow, _box(D["x_in0"] - sl, D["x_in0"] + g0 + gt + sl, ny0, ny1, D["z_rim"] - sl, D["z_fp1"]))

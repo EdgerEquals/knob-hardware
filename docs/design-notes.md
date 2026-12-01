@@ -65,6 +65,16 @@ catalogue number is assigned here. The main PCB was not edited.
   DC through a choke, a Manchester code at MHz through a capacitor, a fast comparator to receive. The dial's draw stays steady, so
   nothing on the 5 V follows the data. Dial end on the fixed rod-link board (room measured); main end on TIM1 (PA10, PE11).
 
+## Violet scanner drive and the glow coat, v0.62 (Ed, 1 Dec 2026)
+
+Ed 1 Dec "A": the violet light stays (two small Risley heads under the joystick, one motor), so the glow coat stays and sweep A8
+is done in v0.62: no top-lip coat (the top board's pass and the corner posts leave at most a 0.5 strip), the coat's joystick cut
+starts where the case's does, and no bottom-lip strip under 1.0 between cuts (the 0.10 sliver at x 9.6 goes).
+Position change the same night: the 1 Dec belt runs (`docs/img/laser-two-heads.png`) leave the pulleys 23° to 60° out of plane,
+so round belts would walk off. With the belt-plane rule (`docs/img/laser-belt-plane.png`): A, a worm in each head, lets a plain
+Ø6 x 12 motor hide in the joystick pocket; B, a belt ring round each head, has one motor spot only, tilted 57° in front of the
+pocket and seen through the faceplate. The heads and motor are not in the model until Ed picks.
+
 ## Leftover sweep A4-A6, v0.60 and v0.61 (26 Nov 2026)
 
 v0.60 ([A] tidy, A4): the Hall arm rib's root runs at z 3.85 like the rest (no thrust cage since 2 Nov); the v0.15 spoke inside

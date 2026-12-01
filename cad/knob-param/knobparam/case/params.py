@@ -60,6 +60,7 @@ P = dict(
     glow_rgb=(188, 240, 170),  # [A] Shimicoat strontium aluminate, green, drawn heavier than the real film
     glow_t=0.35,           # [A] drawn coat thickness so the brushed faces show; the real coat is a film
     glow_gap=0.30,         # [A] air between the drawn coat and the wall (keeps the solids apart)
+    glow_strip_min=1.0,    # [A] sweep A8 (1 Dec): a strip of coat narrower than this between two cuts is left off too (no brushed slivers)
     # ---- knob opening (v0.17 / joystick plan) ----
     knob_od_design=42.0,   # [Ed] glass + caps, about Ø42. Opening uses the larger of this and the live knob.
     z_knob_snap=52.5,      # [N] z_knob_top (v0.16b on; only the case preview's footer text reads it)
@@ -444,6 +445,39 @@ def _link_flex(D):
     D["lf_flat"] = ((y1 - y0) + math.pi / 2 * (D["lf_rb"] + t / 2) + (D["lf_ztc"] - D["lf_zbc"])
                     + math.pi / 2 * (D["lf_rt"] + t / 2) + (D["lf_y_end"] - (D["lf_y_in"] + D["lf_rt"])))
     D["lf_straight_top"] = (D["lf_y_end"] - L["stiff"]) - (D["lf_y_in"] + D["lf_rt"])   # flat run between the bend and the stiffener
+
+
+def lip_coat_gaps(D):
+    """Sweep A8 [A]: the bottom lip's coat is left off at the jack-board tongues, the jack-unit posts, the link flex's lane and the
+    corner posts. Returns (strips narrower than glow_strip_min left between two of those cuts, so the shell cuts them too;
+    the narrowest strip left after that, or None)."""
+    g0, gt, lw = D["glow_gap"], D["glow_t"], D["ledge_w"]
+    y0, y1 = D["pcb_y0"] + lw + g0, D["pcb_y0"] + lw + g0 + gt
+    gx1 = D["pcb_x1"] - lw - g0
+    cuts = []
+    if D.get("jb_tongue_y") is not None:
+        m_ = D["jack_ledge_notch"] + 0.35
+        cuts += [(a - m_, b + m_) for a, b in D["jb_tongue_x"]]
+    if D.get("jb_on") and D.get("jb_post_xy"):
+        cuts += [(x - 1.6, x + 1.6) for x, _y in D["jb_post_xy"]]
+    if "lf_x" in D:
+        cuts.append((D["lf_x"][0] - 0.5, D["lf_x"][1] + 0.5))
+    rb = D["screw_boss_r"] + g0
+    for cx, cy in D["corners"][:2]:
+        dy = min(abs(y0 - cy), abs(y1 - cy))
+        if dy < rb:
+            h = math.sqrt(rb * rb - dy * dy)
+            cuts.append((cx - h, cx + h))
+    cuts.append((-1e3, -gx1)); cuts.append((gx1, 1e3))
+    cuts.sort()
+    merged = [list(cuts[0])]
+    for a, b in cuts[1:]:
+        if a <= merged[-1][1]: merged[-1][1] = max(merged[-1][1], b)
+        else: merged.append([a, b])
+    gaps = [(merged[i][1], merged[i + 1][0]) for i in range(len(merged) - 1)]
+    small = [(a, b) for a, b in gaps if b - a < D["glow_strip_min"]]
+    left = [b - a for a, b in gaps if b - a >= D["glow_strip_min"]]
+    return small, (min(left) if left else None)
 
 
 def derive(D):

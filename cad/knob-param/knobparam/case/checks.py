@@ -491,6 +491,12 @@ def checks(D, parts):
             row("USB-C key to the back cover (the cover holds it in)", key.distance_to(cover), 0.05,
                 "0.02 nominal; the key ends behind the case rim, at the cover's face", higher_ok=False)
 
+    from .params import lip_coat_gaps
+    small, left = lip_coat_gaps(D)
+    if left is not None:   # sweep A8 [A]
+        row("glow coat: narrowest strip left on the bottom lip between its cuts (mm)", left, D["glow_strip_min"],
+            f"{len(small)} narrower strip(s) cut away too" + (": " + ", ".join(f"x {a:.2f}..{b:.2f}" for a, b in small) if small else ""))
+
     vol = case.volume
     mass = vol * D["case_rho"]
     row("case mass", mass, D["mass_max"],
