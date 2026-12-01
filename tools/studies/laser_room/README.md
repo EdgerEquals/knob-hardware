@@ -15,3 +15,10 @@ Small head + remote motor (1 Dec, Ed: "mount the motor wherever we can fit it an
 `search3.py 8 8 16 24 -60` for an 8 x 8 x 16 head, then `motor.py` for a Ø6 x 22 geared motor and a belt run beside the best
 head (parallel to it, or standing on the board with a twisted belt). Figure: `HEAD_W=8 HEAD_L=16 MOTOR=15,8.5 fig3.py ...` ->
 `docs/img/laser-head-belt.png`.
+
+**Correction (1 Dec, evening).** The first runs said only the +x wall could be reached. That was a bug: `cell()` used `int()`,
+which truncates toward zero, so rays heading to -x (or -y) ran 0.5 mm further past the wall before the coat test and always
+failed it. Fixed (`math.floor`). The mirror image of the +x aim lands fully on the -x wall's coat. `pair3.py`-style search
+(`figpair.py`, `docs/img/laser-two-heads.png`): two 8 x 8 x 16 heads under the joystick, +x head at (3.5, 31, 9.25) az 326 el 20,
+-x head at (-5.5, 31, 21.25) az 219 el 10, crossing at different heights; each patch about 26 across. The first-pass figure
+`laser-scanner-room.png` (motors in the head) predates the fix, so its "only other room" note is not reliable for -x / -y aims.

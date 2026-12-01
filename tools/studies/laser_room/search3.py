@@ -19,7 +19,7 @@ solid = ~free
 free_m = ~ndimage.binary_dilation(solid, iterations=1)          # 0.5 mm margin
 edt = ndimage.distance_transform_edt(free_m) * H
 def cell(p):
-    return int((p[0] - x0) / H), int((p[1] - y0) / H), int((p[2] - z0) / H)
+    return math.floor((p[0] - x0) / H), math.floor((p[1] - y0) / H), math.floor((p[2] - z0) / H)   # floor: int() truncated toward 0 and let -x / -y rays run 0.5 past the wall
 def inb(i, j, k): return 0 <= i < occ.shape[0] and 0 <= j < occ.shape[1] and 0 <= k < occ.shape[2]
 def march(p, dvec):
     """-> 'coat' | 'opaque' | 'bad', end point"""
