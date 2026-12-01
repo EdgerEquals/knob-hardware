@@ -4,7 +4,8 @@ import json, math, sys, numpy as np, pyvista as pv, vtk, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon as Poly
 S = os.environ.get("ROOM_OUT", "/tmp/laser_room/")
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "search3.py")).read().split("res = []")[0].replace("W, HH, L = [float(v) for v in sys.argv[1:4]]", "W, HH, L = 13.0, 8.0, 23.0")
+HW_, HL_ = float(os.environ.get("HEAD_W", 13)), float(os.environ.get("HEAD_L", 23))
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "search3.py")).read().split("res = []")[0].replace("W, HH, L = [float(v) for v in sys.argv[1:4]]", "W, HH, L = HW_, 8.0, HL_")
      .replace("TH = math.radians(float(sys.argv[4]))", "TH = math.radians(float(sys.argv[3]))"))
 fit = json.loads(sys.argv[2]); out = sys.argv[1]
 c = np.array(fit["c"]); az, el = math.radians(fit["az"]), math.radians(fit["el"])
@@ -23,10 +24,17 @@ kz = np.argmin(abs(zs - c[2])); A = occ[:, :, kz]
 ax.imshow((A > 0).T, origin="lower", extent=[xs[0] - H / 2, xs[-1] + H / 2, ys[0] - H / 2, ys[-1] + H / 2], cmap="Greys", vmin=0, vmax=2.2, aspect="equal")
 corners = [c + a * dv * L / 2 + b * u * W / 2 for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
 ax.add_patch(Poly([p[:2] for p in corners], closed=True, fc="#7e57c2", ec="k", alpha=0.85))
+if os.environ.get("MOTOR"):   # "angle_deg,offset": a geared motor parallel to the head, pulley level with the prism rings
+    ang_, s_ = [float(t) for t in os.environ["MOTOR"].split(",")]
+    perp = math.cos(math.radians(ang_)) * u + math.sin(math.radians(ang_)) * v
+    pp_ = c + dv * (L / 2 - 3.0); m0 = pp_ + perp * s_
+    mc = [m0 + a * dv + b * u * 3.0 for a, b in ((0, -1), (-22, -1), (-22, 1), (0, 1))]
+    ax.add_patch(Poly([p_[:2] for p_ in mc], closed=True, fc="#ffb300", ec="k", alpha=0.9))
+    ax.plot([pp_[0], m0[0]], [pp_[1], m0[1]], color="#d81b60", lw=2.0)
 for kd, q in rays[::3]:
     ax.plot([ex[0], q[0]], [ex[1], q[1]], color={"coat": "#43a047", "opaque": "#9e9e9e", "bad": "#e53935", "glass": "#29b6f6"}[kd], lw=0.5, alpha=0.6)
 ax.set_xlim(-24, 24); ax.set_ylim(-55, 51)
-ax.set_title(f"1. Plan at z {c[2]:.1f}: grey = parts there; purple = the scanner (13 x 8 x 23 [A]);\n    lines = the beam's sweep (green: ends on glow coat)", loc="left", fontsize=11)
+ax.set_title(f"1. Plan at z {c[2]:.1f}: grey = parts there; purple = the head ({W:g} x {HH:g} x {L:g} [A]);\n    lines = the beam's sweep (green: ends on glow coat); orange = motor, red = belt", loc="left", fontsize=11)
 ax.set_xlabel("x (mm, panel)"); ax.set_ylabel("y (mm, panel)")
 ax2 = fig.add_subplot(1, 2, 2)
 side = 1 if np.mean([q[0] for kd, q in rays if kd == "coat"]) > 0 else -1
