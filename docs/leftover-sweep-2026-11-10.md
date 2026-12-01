@@ -31,7 +31,7 @@ see **Done in v0.56** at the end. A (physical) goes to him one item at a time.
 5. **LEFT AS IS [Ed 26 Nov "A"]** (`docs/img/detent-spoke.png`: filling it fits but only takes the in-plane deflection 9.5 → 6.1 µm under the detent's 1.32 N). Was: **Detent spoke step-up** at r 8.7 still clears centring-spring anchor post 2 (gone since v0.31). Harmless.
 6. **DONE 26 Nov [Ed "A"], joystick v0.11 + knob v0.61: the flange runs into the side wall; the glow coat stops 0.20 under it (`docs/top-screen-joystick.md`).** Was: **Joystick cradle in the case** takes its height from the v0.8 bead (a 0.42 riser) and its plan from gasket-era rules;
    it leaves a 0.85 slot between the flange and the case's side wall. Unsure; Ed decides whether the flange joins the wall.
-7. **Joystick top board length** still from the vertical boards' span + `tb_y_over`; the sockets end at y +2.78, the
+7. **LEFT AS IS [Ed 1 Dec "A"]** (`docs/img/js-topboard.png`: it could lose 1.6 at +y, but its end roofs the vertical boards' +y tabs and the strip is spare room on the top board). Was: **Joystick top board length** still from the vertical boards' span + `tb_y_over`; the sockets end at y +2.78, the
    board at +8.17. Unsure (the switch and shoulder may need about +6.6).
 8. **Glow coat** is cut over the whole joystick-hole outline from `z_ledge0` (from before the 4 Nov partial cut); the top
    lip has none. Bottom lip keeps a 0.10 sliver between two cuts.
