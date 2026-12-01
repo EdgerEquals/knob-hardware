@@ -22,3 +22,11 @@ failed it. Fixed (`math.floor`). The mirror image of the +x aim lands fully on t
 (`figpair.py`, `docs/img/laser-two-heads.png`): two 8 x 8 x 16 heads under the joystick, +x head at (3.5, 31, 9.25) az 326 el 20,
 -x head at (-5.5, 31, 21.25) az 219 el 10, crossing at different heights; each patch about 26 across. The first-pass figure
 `laser-scanner-room.png` (motors in the head) predates the fix, so its "only other room" note is not reliable for -x / -y aims.
+
+**One motor for both heads (1 Dec, Ed: "find room for the motor and the belt loop for both heads").** `motor2.py` tries a
+Ø6 x 22 geared motor [A] at every free spot and direction, keeps those hidden from the front, at least 0.5 clear of every
+part and both heads, with a clear straight belt run from its pulley to each head's prism ring: 673 fits. Picked: hanging
+under the joystick top board on a clip, pulley at (6, 39, 6.5), shaft down, body z 6.5 to 28.5; a double pulley drives two
+1 mm O-ring belts, 11.6 and 24.5 long. The pulley is 4.9 above the MCU. Figure: `MOTOR2=6,39,6.5,0,0,-1 NOTE2=... figpair.py`
+-> `docs/img/laser-two-heads.png`. Not drawn [A]: the gearing inside each head that turns the two prisms at different
+speeds from one belt.

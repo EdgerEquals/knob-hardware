@@ -26,6 +26,19 @@ for c, azd, eld, col in heads:
             if t == TH or t == 0: ax.plot([ex[0], q[0]], [ex[1], q[1]], color=col, lw=0.5, alpha=0.6)
     hits[col] = pts
     print(col, {k: sum(1 for kd, _ in pts if kd == k) for k in ("coat", "opaque", "bad", "glass")})
+if os.environ.get("MOTOR2"):   # "x,y,z,mx,my,mz": pulley point and shaft direction of one Ø6 x 22 motor driving both heads
+    t_ = [float(a) for a in os.environ["MOTOR2"].split(",")]; mp, mm = np.array(t_[:3]), np.array(t_[3:]) / np.linalg.norm(t_[3:])
+    tail = mp - mm * 22
+    if abs(mm[2]) > 0.9:
+        ax.add_patch(plt.Circle(mp[:2], 3.0, fc="#ffb300", ec="k", zorder=5))
+    else:
+        uu = np.cross([0, 0, 1.0], mm); uu /= np.linalg.norm(uu)
+        ax.add_patch(Poly([q[:2] for q in (mp + uu * 3, tail + uu * 3, tail - uu * 3, mp - uu * 3)], closed=True, fc="#ffb300", ec="k", zorder=5))
+    for c, azd, eld, col in heads:
+        c = np.array(c); az, el = math.radians(azd), math.radians(eld)
+        dv = np.array([math.cos(el) * math.cos(az), math.cos(el) * math.sin(az), math.sin(el)])
+        R = c + dv * (L / 2 - 3.0); ax.plot([mp[0], R[0]], [mp[1], R[1]], color="#d81b60", lw=2.2, zorder=6)
+    ax.text(mp[0] + 3.5, mp[1] + 1.5, f"motor\n(z {min(mp[2], tail[2]):.0f}-{max(mp[2], tail[2]):.0f})", fontsize=8.5, zorder=7)
 ax.set_xlim(-24, 24); ax.set_ylim(-55, 51); ax.set_xlabel("x (mm, panel)"); ax.set_ylabel("y (mm, panel)")
 ax.set_title("1. Plan (parts at z 15 in grey): two heads under\n    the joystick, one low, one high, crossing", loc="left", fontsize=11)
 for k, (side, key) in enumerate(((-1, "n"), (1, "p"))):
@@ -37,7 +50,7 @@ for k, (side, key) in enumerate(((-1, "n"), (1, "p"))):
     a2.set_xlim(-55, 51); a2.set_ylim(-2, 38); a2.set_xlabel("y (mm, panel)"); a2.set_ylabel("z (mm)")
     a2.set_title(f"{2 + k}. The {'left (-x)' if side < 0 else 'right (+x)'} side wall from inside; green = glow coat", loc="left", fontsize=11)
 fig.text(0.01, 0.985, "Both walls: two small laser heads under the joystick, crossing at different heights", fontsize=14, weight="bold", va="top")
-fig.text(0.01, 0.95, "Each head [A] 8 x 8 x 16 (a 405 nm Ø6 x 10 module and two geared wedge prisms), sweep ±24°. Every direction of each sweep lands on the glow coat.\n"
-         "Each patch about 26 across. The motor (one for both, on one O-ring loop) is not placed yet.", fontsize=10.5, va="top")
-fig.subplots_adjust(top=0.86, bottom=0.06, wspace=0.15, hspace=0.3)
+fig.text(0.01, 0.95, "Each head [A] 8 x 8 x 16 (a 405 nm Ø6 x 10 module and two geared wedge prisms), sweep ±24°. Every direction of each sweep lands on the glow coat.\n" +
+         os.environ.get("NOTE2", "Each patch about 26 across. The motor (one for both, on one O-ring loop) is not placed yet.").replace("\\n", "\n"), fontsize=10.5, va="top")
+fig.subplots_adjust(top=0.84, bottom=0.06, wspace=0.15, hspace=0.3)
 fig.savefig(sys.argv[1]); print("wrote", sys.argv[1])
